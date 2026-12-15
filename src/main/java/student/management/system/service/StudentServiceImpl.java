@@ -66,4 +66,14 @@ public class StudentServiceImpl implements StudentService {
 	            .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
 	    return mapToResponse(student);
 	}
+	
+	
+	
+	@Override
+	@Transactional
+	public void deleteStudent(Long id) {
+	    Student student = studentRepository.findById(id)
+	            .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
+	    studentRepository.delete(student);
+	}
 }
