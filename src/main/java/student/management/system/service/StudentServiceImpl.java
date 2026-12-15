@@ -1,0 +1,64 @@
+package student.management.system.service;
+
+import org.springframework.stereotype.Service;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import student.management.system.dto.StudentRequestDto;
+import student.management.system.dto.StudentResponseDto;
+import student.management.system.entity.Department;
+import student.management.system.entity.Student;
+import student.management.system.exception.DuplicateResourseException;
+import student.management.system.exception.ResourseNotFoundException;
+import student.management.system.repository.DepartmentRepository;
+import student.management.system.repository.StudentRepository;
+
+@Service
+@RequiredArgsConstructor
+public class StudentServiceImpl implements StudentService {
+	
+	private final StudentRepository studentRepository;
+	
+	
+	
+	private final DepartmentRepository departmentRepository;
+
+	@Override
+	 @Transactional
+	public StudentResponseDto createStudent(StudentRequestDto dto) {
+		// 1. find department (404)
+		
+		//we get a department id and from that we have to find department name 
+		Department dept=departmentRepository.findById(dto.getDepartmentId()).orElseThrow(()->new ResourseNotFoundException("Department not found with id:" + dto.getDepartmentId()));
+        // 2. check duplicate email (409)
+		if (studentRepository.existsByEmail(dto.getEmail())) {
+		    throw new DuplicateResourseException("Student with this email already exists");
+		}
+		
+        // 3. build Student entity
+		Student s=new Student();
+		s.setDepartment(dept);
+		s.setDob(dto.getDob());
+		s.setEmail(dto.getEmail());
+		s.setStudentName(dto.getStudentName());
+		//here how we can set student id --->id is set automatically 
+        // 4. save
+		
+		Student saved=studentRepository.save(s);
+		
+        // 5. return mapToResponse(saved)
+		return mapToResponse(saved);
+	}
+
+	private StudentResponseDto mapToResponse(Student s) {
+	    StudentResponseDto dto = new StudentResponseDto();
+	    dto.setStudentId(s.getStudentId());
+	    dto.setStudentName(s.getStudentName());
+	    dto.setDob(s.getDob());
+	    dto.setEmail(s.getEmail());
+	    dto.setDepartmentId(s.getDepartment().getDeptId());
+	    dto.setDepartmentName(s.getDepartment().getDeptName());
+	    return dto;
+	}
+
+}
