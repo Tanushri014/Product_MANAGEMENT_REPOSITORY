@@ -76,4 +76,32 @@ public class StudentServiceImpl implements StudentService {
 	            .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
 	    studentRepository.delete(student);
 	}
+	
+	
+	@Override
+	@Transactional
+	public StudentResponseDto updateStudent(Long id, StudentRequestDto dto) {
+	    // 1. student dhundo (404)
+	    Student student = studentRepository.findById(id)
+	            .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
+
+	    // 2. department dhundo (404)
+	    Department dept = departmentRepository.findById(dto.getDepartmentId())
+	            .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + dto.getDepartmentId()));
+
+	    // 3. email badli hai aur kisi aur ke paas already hai? (409)
+	    if (!student.getEmail().equals(dto.getEmail())
+	            && studentRepository.existsByEmail(dto.getEmail())) {
+	        throw new DuplicateResourceException("Student with this email already exists");
+	    }
+
+	    // 4. values update karo
+	    student.setStudentName(dto.getStudentName());
+	    student.setEmail(dto.getEmail());
+	    student.setDob(dto.getDob());
+	    student.setDepartment(dept);
+
+	    // 5. save aur return
+	    return mapToResponse(studentRepository.save(student));
+	}
 }
