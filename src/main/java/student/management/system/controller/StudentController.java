@@ -1,10 +1,38 @@
 package student.management.system.controller;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import student.management.system.dto.StudentRequestDto;
+import student.management.system.dto.StudentResponseDto;
+import student.management.system.service.StudentService;
+
 @RestController
+@RequestMapping("/api/students")
+@RequiredArgsConstructor
 public class StudentController {
 	
-	
+	private final StudentService studentService;
+
+    @PostMapping
+    public ResponseEntity<StudentResponseDto> createStudent(
+            @Valid @RequestBody StudentRequestDto dto) {
+        StudentResponseDto created = studentService.createStudent(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<StudentResponseDto> getStudentById(@PathVariable Long id) {
+        return ResponseEntity.ok(studentService.getStudentById(id));
+    }
+    
+    
 
 }

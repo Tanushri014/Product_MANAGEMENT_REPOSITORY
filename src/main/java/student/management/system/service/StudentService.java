@@ -5,5 +5,5 @@ import student.management.system.dto.StudentResponseDto;
 
 public interface StudentService {
 	StudentResponseDto createStudent(StudentRequestDto dto);
-
+	StudentResponseDto getStudentById(Long id);
 }

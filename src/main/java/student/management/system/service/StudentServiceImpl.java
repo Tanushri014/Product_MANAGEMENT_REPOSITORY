@@ -1,15 +1,14 @@
 package student.management.system.service;
 
 import org.springframework.stereotype.Service;
-
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import student.management.system.dto.StudentRequestDto;
 import student.management.system.dto.StudentResponseDto;
 import student.management.system.entity.Department;
 import student.management.system.entity.Student;
-import student.management.system.exception.DuplicateResourseException;
-import student.management.system.exception.ResourseNotFoundException;
+import student.management.system.exception.DuplicateResourceException;
+import student.management.system.exception.ResourceNotFoundException;
 import student.management.system.repository.DepartmentRepository;
 import student.management.system.repository.StudentRepository;
 
@@ -29,10 +28,10 @@ public class StudentServiceImpl implements StudentService {
 		// 1. find department (404)
 		
 		//we get a department id and from that we have to find department name 
-		Department dept=departmentRepository.findById(dto.getDepartmentId()).orElseThrow(()->new ResourseNotFoundException("Department not found with id:" + dto.getDepartmentId()));
+		Department dept=departmentRepository.findById(dto.getDepartmentId()).orElseThrow(()->new ResourceNotFoundException("Department not found with id:" + dto.getDepartmentId()));
         // 2. check duplicate email (409)
 		if (studentRepository.existsByEmail(dto.getEmail())) {
-		    throw new DuplicateResourseException("Student with this email already exists");
+		    throw new DuplicateResourceException("Student with this email already exists");
 		}
 		
         // 3. build Student entity
@@ -60,5 +59,11 @@ public class StudentServiceImpl implements StudentService {
 	    dto.setDepartmentName(s.getDepartment().getDeptName());
 	    return dto;
 	}
-
+	@Override
+	@Transactional(readOnly = true)
+	public StudentResponseDto getStudentById(Long id) {
+	    Student student = studentRepository.findById(id)
+	            .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
+	    return mapToResponse(student);
+	}
 }
