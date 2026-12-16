@@ -1,5 +1,7 @@
 package student.management.system.service;
 
+import org.springframework.data.domain.Page;
+
 import student.management.system.dto.StudentRequestDto;
 import student.management.system.dto.StudentResponseDto;
 
@@ -8,4 +10,6 @@ public interface StudentService {
 	StudentResponseDto getStudentById(Long id);
 	void deleteStudent(Long id);
 	StudentResponseDto updateStudent(Long id, StudentRequestDto dto);
+	
+	Page<StudentResponseDto> getAllStudents(int page,int size,String sortBy,String direction);
 }

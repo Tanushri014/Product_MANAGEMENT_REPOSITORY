@@ -6,5 +6,5 @@ import student.management.system.entity.Department;
 
 public interface DepartmentRepository extends JpaRepository<Department, Long>{
 	boolean existsByDeptName(String deptName);
-	boolean existsByDepartmentDeptId(Long deptId);
+
 }

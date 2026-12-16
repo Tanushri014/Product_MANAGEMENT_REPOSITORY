@@ -1,5 +1,11 @@
 package student.management.system.service;
 
+import org.springframework.data.domain.Pageable;
+import java.util.Set;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -11,14 +17,13 @@ import student.management.system.exception.DuplicateResourceException;
 import student.management.system.exception.ResourceNotFoundException;
 import student.management.system.repository.DepartmentRepository;
 import student.management.system.repository.StudentRepository;
-
 @Service
 @RequiredArgsConstructor
 public class StudentServiceImpl implements StudentService {
 	
 	private final StudentRepository studentRepository;
 	
-	
+	private static  final Set<String> ALLOWED_SORT_FIELDS=Set.of("StudentId","studentName", "email", "dob");
 	
 	private final DepartmentRepository departmentRepository;
 
@@ -103,5 +108,24 @@ public class StudentServiceImpl implements StudentService {
 
 	    // 5. save aur return
 	    return mapToResponse(studentRepository.save(student));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Page<StudentResponseDto> getAllStudents(int page, int size, String sortBy, String direction) {
+		//check sortby is in valid whitlist 
+		if(!ALLOWED_SORT_FIELDS.contains(direction)) {
+			sortBy="studentId";//fallback safe
+		}
+	
+		//do the validation of size and pagenumber
+		page=Math.max(page, 0);//-ve page ,0 max 0 will be selected and for 3,0 3 will be selected 
+		size=Math.min(Math.max(size, 1),100);
+		
+		
+		Sort sort=direction.equalsIgnoreCase("desc")? Sort.by(sortBy).descending(): Sort.by(sortBy).ascending();
+		
+		Pageable pageable = PageRequest.of(page, size, sort);
+		 return studentRepository.findAll(pageable).map(this::mapToResponse);
 	}
 }
