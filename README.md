@@ -94,6 +94,7 @@ Response:
 ```json
 { "deptId": 1, "deptName": "Computer Science" }
 ```
+<img src="docs/screenshots/01-create-department-201.png" alt="Create department" width="700">
 ![Create department](docs/screenshots/01-create-department-201.png)
 
 #### Duplicate department (409 Conflict)
