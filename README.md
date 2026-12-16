@@ -80,3 +80,23 @@ Validation errors (400) also include a `fieldErrors` map.
 
 ## API Testing (Postman)
 Tested in this order, since students need an existing department.
+
+### 1. Departments
+
+#### Create department (201 Created)
+`POST /api/departments`
+
+Request:
+```json
+{ "deptName": "Computer Science" }
+```
+Response:
+```json
+{ "deptId": 1, "deptName": "Computer Science" }
+```
+![Create department](docs/screenshots/01-create-department-201.png)
+
+#### Duplicate department (409 Conflict)
+Sending the same name again is rejected.
+
+![Duplicate department](docs/screenshots/02-create-department-duplicate-409.png)
