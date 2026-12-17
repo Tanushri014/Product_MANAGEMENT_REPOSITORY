@@ -1,4 +1,4 @@
-package student.management.system.dto;
+package product.management.system.dto;
 
 import java.time.LocalDateTime;
 import java.util.Map;

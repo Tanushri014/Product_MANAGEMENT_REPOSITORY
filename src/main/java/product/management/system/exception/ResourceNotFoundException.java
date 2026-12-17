@@ -1,4 +1,4 @@
-package student.management.system.exception;
+package product.management.system.exception;
 
 public class ResourceNotFoundException extends RuntimeException {
 	
